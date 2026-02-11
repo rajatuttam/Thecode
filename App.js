@@ -11,6 +11,8 @@ import {
   Platform,
   Alert,
   Animated,
+  TouchableWithoutFeedback,
+  KeyboardAvoidingView,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
@@ -298,101 +300,110 @@ export default function App() {
           transparent={true}
           onRequestClose={closeModal}
         >
-          <View style={styles.modalOverlay}>
-            <View style={styles.modalContent}>
-              <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>
-                  {editingId ? 'Edit Subscription' : 'New Subscription'}
-                </Text>
-                <TouchableOpacity onPress={closeModal}>
-                  <Ionicons name="close" size={28} color="#fff" />
-                </TouchableOpacity>
-              </View>
+          <KeyboardAvoidingView 
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            style={{ flex: 1 }}
+          >
+            <TouchableWithoutFeedback onPress={closeModal}>
+              <View style={styles.modalOverlay}>
+                <TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
+                  <View style={styles.modalContent}>
+                    <View style={styles.modalHeader}>
+                      <Text style={styles.modalTitle}>
+                        {editingId ? 'Edit Subscription' : 'New Subscription'}
+                      </Text>
+                      <TouchableOpacity onPress={closeModal}>
+                        <Ionicons name="close" size={28} color="#fff" />
+                      </TouchableOpacity>
+                    </View>
 
-                <View style={styles.form}>
-                  <TextInput
-                    style={styles.input}
-                    placeholder="Name (e.g., Netflix)"
-                    placeholderTextColor="rgba(255,255,255,0.4)"
-                    value={formData.name}
-                    onChangeText={(text) => setFormData({ ...formData, name: text })}
-                  />
+                    <View style={styles.form}>
+                      <TextInput
+                        style={styles.input}
+                        placeholder="Name (e.g., Netflix)"
+                        placeholderTextColor="rgba(255,255,255,0.4)"
+                        value={formData.name}
+                        onChangeText={(text) => setFormData({ ...formData, name: text })}
+                      />
 
-                  <TextInput
-                    style={styles.input}
-                    placeholder="Price"
-                    placeholderTextColor="rgba(255,255,255,0.4)"
-                    keyboardType="decimal-pad"
-                    value={formData.price}
-                    onChangeText={(text) => setFormData({ ...formData, price: text })}
-                  />
+                      <TextInput
+                        style={styles.input}
+                        placeholder="Price"
+                        placeholderTextColor="rgba(255,255,255,0.4)"
+                        keyboardType="decimal-pad"
+                        value={formData.price}
+                        onChangeText={(text) => setFormData({ ...formData, price: text })}
+                      />
 
-                  <TouchableOpacity
-                    style={styles.dateButton}
-                    onPress={() => setShowDatePicker(true)}
-                  >
-                    <Text style={styles.dateButtonText}>
-                      Billing Date: {formData.billingDate.toLocaleDateString()}
-                    </Text>
-                    <Ionicons name="calendar-outline" size={20} color="#fff" />
-                  </TouchableOpacity>
-
-                  {showDatePicker && (
-                    <DateTimePicker
-                      value={formData.billingDate}
-                      mode="date"
-                      display="default"
-                      onChange={(event, selectedDate) => {
-                        setShowDatePicker(Platform.OS === 'ios');
-                        if (selectedDate) {
-                          setFormData({ ...formData, billingDate: selectedDate });
-                        }
-                      }}
-                    />
-                  )}
-
-                  <Text style={styles.label}>Category</Text>
-                  <ScrollView 
-                    horizontal 
-                    showsHorizontalScrollIndicator={false}
-                    style={styles.categoryScroll}
-                  >
-                    {['Entertainment', 'Productivity', 'Health', 'Education', 'Music', 'Other'].map((cat) => (
                       <TouchableOpacity
-                        key={cat}
-                        style={[
-                          styles.categoryButton,
-                          formData.category === cat && {
-                            backgroundColor: getCategoryColor(cat)[0]
-                          }
-                        ]}
-                        onPress={() => setFormData({ ...formData, category: cat })}
+                        style={styles.dateButton}
+                        onPress={() => setShowDatePicker(true)}
                       >
-                        <Text style={[
-                          styles.categoryButtonText,
-                          formData.category === cat && styles.categoryButtonTextActive
-                        ]}>
-                          {cat}
+                        <Text style={styles.dateButtonText}>
+                          Billing Date: {formData.billingDate.toLocaleDateString()}
+                        </Text>
+                        <Ionicons name="calendar-outline" size={20} color="#fff" />
+                      </TouchableOpacity>
+
+                      {showDatePicker && (
+                        <DateTimePicker
+                          value={formData.billingDate}
+                          mode="date"
+                          display="default"
+                          onChange={(event, selectedDate) => {
+                            setShowDatePicker(Platform.OS === 'ios');
+                            if (selectedDate) {
+                              setFormData({ ...formData, billingDate: selectedDate });
+                            }
+                          }}
+                        />
+                      )}
+
+                      <Text style={styles.label}>Category</Text>
+                      <ScrollView 
+                        horizontal 
+                        showsHorizontalScrollIndicator={false}
+                        style={styles.categoryScroll}
+                      >
+                        {['Entertainment', 'Productivity', 'Health', 'Education', 'Music', 'Other'].map((cat) => (
+                          <TouchableOpacity
+                            key={cat}
+                            style={[
+                              styles.categoryButton,
+                              formData.category === cat && {
+                                backgroundColor: getCategoryColor(cat)[0]
+                              }
+                            ]}
+                            onPress={() => setFormData({ ...formData, category: cat })}
+                          >
+                            <Text style={[
+                              styles.categoryButtonText,
+                              formData.category === cat && styles.categoryButtonTextActive
+                            ]}>
+                              {cat}
+                            </Text>
+                          </TouchableOpacity>
+                        ))}
+                      </ScrollView>
+
+                      <TouchableOpacity
+                        style={styles.saveButton}
+                        onPress={handleAddEdit}
+                      >
+                        <Text style={styles.saveButtonText}>
+                          {editingId ? 'Update' : 'Add'} Subscription
                         </Text>
                       </TouchableOpacity>
-                    ))}
-                  </ScrollView>
-
-                  <TouchableOpacity
-                    style={styles.saveButton}
-                    onPress={handleAddEdit}
-                  >
-                    <Text style={styles.saveButtonText}>
-                      {editingId ? 'Update' : 'Add'} Subscription
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </View>
-          </Modal>
+                    </View>
+                  </View>
+          </TouchableWithoutFeedback>
         </View>
-      );
-    }
+      </TouchableWithoutFeedback>
+    </KeyboardAvoidingView>
+  </Modal>
+</View>
+);
+}
 
 const styles = StyleSheet.create({
   container: {

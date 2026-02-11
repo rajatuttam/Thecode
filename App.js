@@ -391,9 +391,8 @@ export default function App() {
             </View>
           </Modal>
         </View>
-      </View>
-    );
-  }
+      );
+    }
 
 const styles = StyleSheet.create({
   container: {
